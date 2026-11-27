@@ -3,8 +3,8 @@
 from fractions import Fraction
 from tkinter import DoubleVar, StringVar, Toplevel, ttk
 
-from media import CAMERA_DISPLAY_SIZE, CAMERA_SIZE, ROTATIONS
-from widgets import Monitor, clock, toggle
+from ..video.ffmpeg import CAMERA_DISPLAY_SIZE, CAMERA_SIZE, ROTATIONS
+from .widgets import Monitor, clock, toggle
 
 
 class CameraPanel(ttk.Frame):

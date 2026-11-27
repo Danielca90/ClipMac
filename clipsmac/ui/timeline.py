@@ -6,10 +6,10 @@ from collections import OrderedDict
 from dataclasses import dataclass, replace
 from tkinter import ttk
 
-from frames import FrameReader
-from media import THUMBNAIL_SIZE
-from session import Clip
-from widgets import ACCENT, INSET, LINE, MUTED, TEXT, clock, image_for, toggle
+from ..video.frames import FrameReader
+from ..video.ffmpeg import THUMBNAIL_SIZE
+from ..session import Clip
+from .widgets import ACCENT, INSET, LINE, MUTED, TEXT, clock, image_for, toggle
 
 ORIGIN = 12
 RULER = 28

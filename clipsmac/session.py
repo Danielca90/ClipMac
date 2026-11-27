@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
-from media import duration
+from .video.ffmpeg import duration
 
 
 @dataclass(frozen=True)

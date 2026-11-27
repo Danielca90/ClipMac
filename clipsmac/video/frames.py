@@ -4,7 +4,7 @@ import queue
 import subprocess
 import threading
 
-from media import frame_at
+from .ffmpeg import frame_at
 
 
 class FrameReader:

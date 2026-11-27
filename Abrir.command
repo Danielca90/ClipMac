@@ -6,4 +6,4 @@ if ! command -v ffmpeg >/dev/null || ! python3.13 -c 'import tkinter' 2>/dev/nul
     read -r -p "Presiona Enter para cerrar."
     exit 1
 fi
-exec python3.13 app.py
+exec python3.13 -m clipsmac

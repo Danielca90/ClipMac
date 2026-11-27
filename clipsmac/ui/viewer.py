@@ -3,10 +3,10 @@
 import queue
 from tkinter import ttk
 
-from frames import FrameReader
-from media import VIEWER_SIZE
-from player import Player
-from widgets import Monitor, clock, toggle
+from ..video.frames import FrameReader
+from ..video.ffmpeg import VIEWER_SIZE
+from ..video.player import Player
+from .widgets import Monitor, clock, toggle
 
 
 class Viewer(ttk.Frame):

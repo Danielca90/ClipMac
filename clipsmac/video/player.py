@@ -3,7 +3,7 @@ import shutil
 import subprocess
 import threading
 
-from media import PLAYBACK_FPS, VIEWER_SIZE, playback_command
+from .ffmpeg import PLAYBACK_FPS, VIEWER_SIZE, playback_command
 
 
 class Player:

@@ -7,13 +7,13 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from capture import Capture
-from media import detect_devices, render
-from panels import CameraPanel, Inspector
-from session import Session, locate
-from timeline import Timeline
-from viewer import Viewer
-from widgets import install_theme, toggle
+from .video.capture import Capture
+from .video.ffmpeg import detect_devices, render
+from .ui.panels import CameraPanel, Inspector
+from .session import Session, locate
+from .ui.timeline import Timeline
+from .ui.viewer import Viewer
+from .ui.widgets import install_theme, toggle
 
 
 class App(tk.Tk):
@@ -426,7 +426,3 @@ class App(tk.Tk):
         self.timeline.reader.close()
         self.proxy_folder.cleanup()
         self.destroy()
-
-
-if __name__ == "__main__":
-    App().mainloop()

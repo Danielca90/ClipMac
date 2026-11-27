@@ -23,11 +23,3 @@ y Tk para Python con brew install ffmpeg python-tk@3.13.
 
 Las tomas originales se guardan en MKV. El JSON conserva el montaje,
 incluidos recortes y orden.
-
-Organización del código
-
-app.py coordina las acciones y el estado de la ventana.
-panels.py, timeline.py, viewer.py y widgets.py implementan la interfaz.
-capture.py y player.py gestionan los procesos de captura y reproducción.
-media.py y frames.py preparan los comandos y decodifican fotogramas.
-session.py guarda y recupera las sesiones y los recortes.
