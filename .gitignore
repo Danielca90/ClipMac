@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+/Servicio_*/
+*.mkv
+*.mp4
+*.log

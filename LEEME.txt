@@ -1,0 +1,33 @@
+CLIPSMAC
+
+Abre Abrir.command desde Finder. Si faltan las dependencias, instala FFmpeg
+y Tk para Python con brew install ffmpeg python-tk@3.13.
+
+1. Elige cámara y audio en el panel izquierdo. El monitor muestra la imagen
+   completa dentro del marco 9:16. Si la cámara es horizontal, quedan
+   franjas arriba y abajo. El contador acumula el tiempo de la sesión.
+   Encuadre muestra la proporción recibida. Si el iPhone aparece de lado,
+   ajusta Orientación antes de grabar. Si el video llega horizontal y
+   se ve derecho, usa Llenar 9:16 para grabar con recorte al centro.
+   Imagen completa conserva el encuadre de entrada. El giro y la opción
+   Llenar 9:16 se aplican al visor y a las nuevas grabaciones.
+2. Pulsa Grabar y luego Detener para añadir la toma a la línea de tiempo.
+   Usa ⌘I y ⌘F si quieres marcar fragmentos mientras grabas.
+3. Haz clic en la regla o en la tira de miniaturas para mover el cursor.
+   Selecciona un clip y arrastra sus bordes para recortarlo, o escribe
+   los tiempos exactos en Propiedades. Las flechas ordenan los clips.
+4. Reproduce el montaje dentro del monitor central desde el cursor.
+   La previsualización usa ffplay para reproducir el audio.
+5. Exportar short guarda un MP4 vertical de 720 × 1280 con audio.
+   Abrir sesión permite retomar una carpeta que contiene clips.json.
+
+Las tomas originales se guardan en MKV. El JSON conserva el montaje,
+incluidos recortes y orden.
+
+Organización del código
+
+app.py coordina las acciones y el estado de la ventana.
+panels.py, timeline.py, viewer.py y widgets.py implementan la interfaz.
+capture.py y player.py gestionan los procesos de captura y reproducción.
+media.py y frames.py preparan los comandos y decodifican fotogramas.
+session.py guarda y recupera las sesiones y los recortes.
