@@ -4,6 +4,7 @@ from fractions import Fraction
 from tkinter import DoubleVar, StringVar, Toplevel, ttk
 
 from ..video.ffmpeg import CAMERA_DISPLAY_SIZE, CAMERA_SIZE, ROTATIONS
+from ..video.platform_input import WINDOWS
 from .widgets import Monitor, clock, toggle
 
 
@@ -41,8 +42,9 @@ class CameraPanel(ttk.Frame):
         self.stop.pack(side="left", expand=True, fill="x")
         marker_buttons = ttk.Frame(self)
         marker_buttons.grid(row=4, column=0, sticky="ew")
-        self.mark_in = ttk.Button(marker_buttons, text="Inicio  ⌘I", command=mark_start)
-        self.mark_out = ttk.Button(marker_buttons, text="Fin  ⌘F", command=mark_end)
+        modifier = "Ctrl+" if WINDOWS else "⌘"
+        self.mark_in = ttk.Button(marker_buttons, text=f"Inicio  {modifier}I", command=mark_start)
+        self.mark_out = ttk.Button(marker_buttons, text=f"Fin  {modifier}F", command=mark_end)
         self.mark_in.pack(side="left", expand=True, fill="x", padx=(0, 3))
         self.mark_out.pack(side="left", expand=True, fill="x")
         ttk.Separator(self).grid(row=5, column=0, sticky="ew", pady=7)
@@ -56,8 +58,9 @@ class CameraPanel(ttk.Frame):
             box.grid(row=row, column=1, sticky="ew", padx=(7, 0), pady=2, columnspan=2)
             self.inputs[kind] = box
         ttk.Label(devices, text="FPS", style="Muted.TLabel").grid(row=2, column=0, sticky="w")
+        rates = ("30", "29.97", "25", "24", "23.976", "50", "60", "59.94")
         self.fps = ttk.Combobox(devices, width=5, state="readonly",
-                                values=("30", "29.97", "25", "24", "23.976", "50", "60", "59.94"))
+                                values=("Auto", *rates) if WINDOWS else rates)
         self.fps.current(0)
         self.fps.grid(row=2, column=1, padx=7, pady=2, sticky="w")
         self.detect = ttk.Button(devices, text="Detectar", command=lambda: detect(refresh=True))

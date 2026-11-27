@@ -1,11 +1,15 @@
 import re
-import subprocess as sp
 import tempfile
 import time
 from pathlib import Path
 
+from .platform_input import WINDOWS, capture_input_arguments, device_scan_arguments, parse_dshow_devices
+from .process import run
+
 def detect_devices(refresh=False):
     devices = scan_devices()
+    if WINDOWS:
+        return devices
     # Continuity Camera can reappear after AVFoundation releases the live input.
     for delay in (0.4, 0.8, 1.2):
         iphone_visible = any("iphone" in label.casefold() for label in devices["video"])
@@ -17,11 +21,11 @@ def detect_devices(refresh=False):
 
 
 def scan_devices():
-    result = sp.run(
-        ["ffmpeg", "-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
+    result = run(
+        ["ffmpeg", "-hide_banner", *device_scan_arguments()],
         capture_output=True, text=True, errors="replace", timeout=5,
     )
-    return parse_devices(result.stderr)
+    return parse_dshow_devices(result.stderr) if WINDOWS else parse_devices(result.stderr)
 
 
 def parse_devices(output):
@@ -56,7 +60,7 @@ def render(folder, clips, target, size=(720, 1280), preset="fast"):
             ])
             segments.append(f"[v{index}][a{index}]")
         filters.append(f"{''.join(segments)}concat=n={len(clips)}:v=1:a=1[v][a]")
-        sp.run(["ffmpeg", "-nostdin", "-v", "error", *inputs,
+        run(["ffmpeg", "-nostdin", "-v", "error", *inputs,
                 "-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[a]",
                 "-c:v", "libx264", "-preset", preset, "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-movflags", "+faststart", str(output)], check=True)
@@ -87,7 +91,7 @@ def frame_at(source, position, dimensions):
     width, height = dimensions
     command = ["ffmpeg", "-v", "error", "-nostdin", "-ss", str(max(0, position)),
                "-i", str(source), "-map", "0:v:0", "-vf", vertical_filter(width, height)]
-    result = sp.run(command + raw_video_output("-frames:v", "1"), capture_output=True,
+    result = run(command + raw_video_output("-frames:v", "1"), capture_output=True,
                     check=True, timeout=10)
     return result.stdout if len(result.stdout) == width * height * 3 else None
 
@@ -131,8 +135,7 @@ def capture_command(video, fps, audio=None, target=None, orientation="Auto", fil
     rotation = ROTATIONS[orientation]
     command = [
         "ffmpeg", "-hide_banner", "-loglevel", "info", "-n",
-        "-f", "avfoundation", "-framerate", fps, "-pixel_format", "uyvy422",
-        "-i", f"{video}:{audio if target else 'none'}", "-nostats",
+        *capture_input_arguments(video, fps, audio if target else None), "-nostats",
     ]
     if target:
         record_filters = [rotation, capture_framing(720, 1280, fill=True) if fill else ""]
@@ -151,7 +154,7 @@ def capture_command(video, fps, audio=None, target=None, orientation="Auto", fil
 
 
 def duration(source):
-    result = sp.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+    result = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                      "-of", "csv=p=0", str(source)], capture_output=True, text=True,
                     check=True, timeout=10)
     return float(result.stdout)

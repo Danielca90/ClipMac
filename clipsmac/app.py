@@ -9,6 +9,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from .video.capture import Capture
 from .video.ffmpeg import detect_devices, render
+from .video.platform_input import WINDOWS
 from .ui.panels import CameraPanel, Inspector
 from .session import Session, locate
 from .ui.timeline import Timeline
@@ -36,8 +37,9 @@ class App(tk.Tk):
 
         self.build_workspace()
         self.refresh_controls()
-        self.bind("<Command-i>", lambda _: self.mark_start())
-        self.bind("<Command-f>", lambda _: self.mark_end())
+        modifier = "Control" if WINDOWS else "Command"
+        self.bind(f"<{modifier}-i>", lambda _: self.mark_start())
+        self.bind(f"<{modifier}-f>", lambda _: self.mark_end())
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(250, self.detect)
         self.after(30, self.poll)
@@ -120,6 +122,8 @@ class App(tk.Tk):
             if callback:
                 callback(result)
             else:
+                if isinstance(result, FileNotFoundError):
+                    self.camera.monitor.clear("FFmpeg no está disponible")
                 self.show_error(result)
             self.refresh_controls()
         self.timeline.collect()
@@ -158,10 +162,12 @@ class App(tk.Tk):
         if self.camera.device("video") is None:
             self.camera.monitor.clear("Cámara sin señal")
             self.camera.set_signal("Sin señal")
-            self.status.set("macOS no devolvió cámaras. Si usas el iPhone, prueba conectarlo por USB.")
+            self.status.set("Windows no devolvió cámaras. Revisa el acceso a la cámara en Configuración."
+                            if WINDOWS else
+                            "macOS no devolvió cámaras. Si usas el iPhone, prueba conectarlo por USB.")
         else:
             iphone = any("iphone" in label.casefold() for label in devices["video"])
-            if refresh and not iphone:
+            if refresh and not WINDOWS and not iphone:
                 self.status.set("Lista actualizada. El iPhone no aparece entre las cámaras de macOS.")
             else:
                 self.status.set("Lista actualizada. Elige la cámara en Video." if refresh

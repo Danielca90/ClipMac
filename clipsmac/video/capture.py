@@ -1,4 +1,4 @@
-"""Single AVFoundation input, with a preview stream shared by live and recording modes."""
+"""Single camera input, with a preview stream shared by live and recording modes."""
 
 import queue
 import subprocess
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .ffmpeg import CAMERA_SIZE, capture_command, duration, input_format
+from .process import popen
 
 
 @dataclass(frozen=True)
@@ -39,7 +40,7 @@ class Capture:
 
     def start(self, video, fps, audio=None, source=None, orientation="Auto", fill=False):
         command = capture_command(video, fps, audio, source, orientation, fill)
-        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.process = popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.PIPE)
         self.frames = queue.Queue(maxsize=1)
         self.source = source

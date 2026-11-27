@@ -1,9 +1,9 @@
 import queue
-import shutil
 import subprocess
 import threading
 
 from .ffmpeg import PLAYBACK_FPS, VIEWER_SIZE, playback_command
+from .process import media_tool, popen
 
 
 class Player:
@@ -11,7 +11,7 @@ class Player:
         self.frames = queue.Queue(maxsize=1)
         self.cancelled = threading.Event()
         self.finished = threading.Event()
-        self.audio_available = shutil.which("ffplay") is not None
+        self.audio_available = media_tool("ffplay") is not None
         self.error = None
         self.processes = []
         self.lock = threading.Lock()
@@ -23,7 +23,7 @@ class Player:
         with self.lock:
             if self.cancelled.is_set():
                 return None
-            process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
+            process = popen(command, stdin=subprocess.DEVNULL,
                                        stdout=stdout, stderr=subprocess.DEVNULL)
             self.processes.append(process)
             return process
